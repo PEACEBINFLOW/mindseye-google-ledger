@@ -1,0 +1,37 @@
+{
+  "nodes": [
+    {
+      "node_id": "PET-00001",
+      "parent_node_id": "",
+      "title": "Summarize Gmail threads into a daily digest",
+      "prompt_type": "workspace_automation",
+      "doc_url": "https://docs.google.com/document/d/EXAMPLE1",
+      "status": "active",
+      "tags": ["gmail", "summary", "digest"],
+      "created_at": "2025-11-10T09:30:00Z",
+      "updated_at": "2025-11-10T10:05:00Z"
+    },
+    {
+      "node_id": "PET-00002",
+      "parent_node_id": "PET-00001",
+      "title": "Summarize Gmail threads with action items",
+      "prompt_type": "workspace_automation",
+      "doc_url": "https://docs.google.com/document/d/EXAMPLE2",
+      "status": "active",
+      "tags": ["gmail", "summary", "actions"],
+      "created_at": "2025-11-10T11:00:00Z",
+      "updated_at": "2025-11-10T11:30:00Z"
+    },
+    {
+      "node_id": "PET-00003",
+      "parent_node_id": "",
+      "title": "Generate Dev.to post from Google Doc",
+      "prompt_type": "devlog",
+      "doc_url": "https://docs.google.com/document/d/EXAMPLE3",
+      "status": "draft",
+      "tags": ["devto", "doc", "content"],
+      "created_at": "2025-11-11T08:15:00Z",
+      "updated_at": "2025-11-11T08:15:00Z"
+    }
+  ]
+}
