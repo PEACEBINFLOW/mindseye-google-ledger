@@ -1,0 +1,165 @@
+
+---
+
+## 3️⃣ `apps-script/Code.gs`
+
+```js
+/**
+ * MindsEye Google Ledger - Core Config & Menu
+ *
+ * This file defines:
+ * - Global config (Sheet IDs, tab names, template ID)
+ * - onOpen() menu
+ * - Utility helpers to access Sheets & timestamps
+ */
+
+/** **************
+ * CONFIG
+ ************** */
+
+// TODO: replace with your actual Sheet ID
+var LEDGER_SHEET_ID = 'PASTE_YOUR_SHEET_ID_HERE';
+
+// Names of the tabs in the ledger Sheet
+var NODES_SHEET_NAME = 'nodes';
+var RUNS_SHEET_NAME  = 'runs';
+
+// Optional: template Doc ID for new node docs.
+// Leave blank ('') to create a blank doc instead.
+var GOOGLE_DOCS_TEMPLATE_ID = '';
+
+/** **************
+ * UI ENTRYPOINT
+ ************** */
+
+/**
+ * Adds a custom menu to the Sheet when opened.
+ */
+function onOpen() {
+  var ui = SpreadsheetApp.getUi();
+  ui.createMenu('MindsEye Ledger')
+    .addItem('Initialize nodes/runs sheets', 'initLedgerSheets')
+    .addItem('Create test node', 'createTestNode')
+    .addItem('Link docs for nodes without docs', 'linkDocsForMissingNodes')
+    .addToUi();
+}
+
+/**
+ * Ensures that `nodes` and `runs` sheets exist with expected headers.
+ */
+function initLedgerSheets() {
+  var ss = SpreadsheetApp.openById(LEDGER_SHEET_ID);
+
+  var nodesSheet = ss.getSheetByName(NODES_SHEET_NAME);
+  if (!nodesSheet) {
+    nodesSheet = ss.insertSheet(NODES_SHEET_NAME);
+    nodesSheet.appendRow([
+      'node_id',
+      'parent_node_id',
+      'title',
+      'prompt_type',
+      'doc_url',
+      'status',
+      'tags',
+      'created_at',
+      'updated_at'
+    ]);
+  }
+
+  var runsSheet = ss.getSheetByName(RUNS_SHEET_NAME);
+  if (!runsSheet) {
+    runsSheet = ss.insertSheet(RUNS_SHEET_NAME);
+    runsSheet.appendRow([
+      'run_id',
+      'node_id',
+      'model',
+      'run_context',
+      'input_ref',
+      'output_ref',
+      'score',
+      'notes',
+      'run_time'
+    ]);
+  }
+
+  SpreadsheetApp.getUi().alert('Ledger sheets initialized.');
+}
+
+/**
+ * Quick helper to create a dummy node for testing.
+ */
+function createTestNode() {
+  var ss = SpreadsheetApp.openById(LEDGER_SHEET_ID);
+  var sheet = ss.getSheetByName(NODES_SHEET_NAME);
+  if (!sheet) {
+    SpreadsheetApp.getUi().alert('nodes sheet not found. Run "Initialize nodes/runs sheets" first.');
+    return;
+  }
+
+  var nodeId = generateNodeId_();
+  var now = isoNow_();
+
+  var row = [
+    nodeId,                  // node_id
+    '',                      // parent_node_id
+    'Test node from menu',   // title
+    'example',               // prompt_type
+    '',                      // doc_url (filled by docs_linker later)
+    'draft',                 // status
+    'test,menu',             // tags
+    now,                     // created_at
+    now                      // updated_at
+  ];
+
+  sheet.appendRow(row);
+  SpreadsheetApp.getUi().alert('Created test node: ' + nodeId);
+}
+
+/** **************
+ * UTILITIES
+ ************** */
+
+/**
+ * Generate a node ID of the form PET-00001.
+ */
+function generateNodeId_() {
+  var ss = SpreadsheetApp.openById(LEDGER_SHEET_ID);
+  var sheet = ss.getSheetByName(NODES_SHEET_NAME);
+  if (!sheet) return 'PET-00001';
+
+  var lastRow = sheet.getLastRow();
+  if (lastRow <= 1) {
+    return 'PET-00001';
+  }
+
+  var lastId = sheet.getRange(lastRow, 1).getValue(); // col A = node_id
+  var match = /PET-(\d+)/.exec(lastId);
+  var nextNum = match ? parseInt(match[1], 10) + 1 : 1;
+  return 'PET-' + ('00000' + nextNum).slice(-5);
+}
+
+/**
+ * Generate a run ID of the form RUN-00001.
+ */
+function generateRunId_() {
+  var ss = SpreadsheetApp.openById(LEDGER_SHEET_ID);
+  var sheet = ss.getSheetByName(RUNS_SHEET_NAME);
+  if (!sheet) return 'RUN-00001';
+
+  var lastRow = sheet.getLastRow();
+  if (lastRow <= 1) {
+    return 'RUN-00001';
+  }
+
+  var lastId = sheet.getRange(lastRow, 1).getValue(); // col A = run_id
+  var match = /RUN-(\d+)/.exec(lastId);
+  var nextNum = match ? parseInt(match[1], 10) + 1 : 1;
+  return 'RUN-' + ('00000' + nextNum).slice(-5);
+}
+
+/**
+ * Returns current time in ISO 8601 (UTC).
+ */
+function isoNow_() {
+  return new Date().toISOString();
+}
